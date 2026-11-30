@@ -1,0 +1,16 @@
+.notFound {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  min-height: 50vh;
+  align-content: center;
+  text-align: center;
+}
+
+.code {
+  font-family: var(--font-heading);
+  font-size: clamp(4rem, 10vw, 8rem);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-accent);
+}

@@ -1,11 +1,18 @@
-import { loadPage, WpBody, WpDocument } from '@/lib/pages';
+import type { Metadata } from 'next';
+import { RootDocument } from '@/components/layout/RootDocument';
+import { NotFoundPage } from '@/components/pages/NotFoundPage';
+import { getDictionary } from '@/content/dictionaries';
 
-// The original WordPress 404 page.
+// Unmatched URLs. There is no single root layout (English and French each have one), so this
+// page renders the full document itself.
+export const metadata: Metadata = {
+  title: `${getDictionary('en').notFound.title} - Alulast`,
+};
+
 export default function GlobalNotFound() {
-  const page = loadPage(['__404'])!;
   return (
-    <WpDocument page={page}>
-      <WpBody page={page} />
-    </WpDocument>
+    <RootDocument locale="en">
+      <NotFoundPage locale="en" />
+    </RootDocument>
   );
 }

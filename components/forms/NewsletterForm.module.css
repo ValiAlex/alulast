@@ -1,0 +1,56 @@
+.form {
+  width: 100%;
+}
+
+.form p[role='status'] {
+  margin-top: 8px;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--color-ink);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  font-size: 1rem;
+}
+
+.input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.input:focus {
+  outline: none;
+}
+
+.row:focus-within {
+  border-bottom-color: var(--color-accent);
+}
+
+.submit {
+  display: grid;
+  place-items: center;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.submit:hover {
+  color: var(--color-ink);
+}
+
+.submit:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}

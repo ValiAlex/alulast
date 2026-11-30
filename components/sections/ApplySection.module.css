@@ -1,0 +1,3 @@
+.title {
+  margin-bottom: clamp(32px, 4vw, 52px);
+}

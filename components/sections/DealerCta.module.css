@@ -1,0 +1,19 @@
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px 64px;
+  padding-block: clamp(56px, 8vw, 120px);
+}
+
+.title {
+  max-width: 720px;
+  font-size: clamp(1.3rem, 2.1vw, 1.9rem);
+  line-height: 1.2;
+}
+
+.button {
+  min-width: 280px;
+  min-height: 80px;
+}

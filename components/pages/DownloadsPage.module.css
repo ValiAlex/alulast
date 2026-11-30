@@ -1,0 +1,50 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.card img {
+  width: 100%;
+  height: auto;
+}
+
+.title {
+  margin-top: 8px;
+  font-family: var(--font-body);
+  font-size: 1.75rem;
+  font-weight: 300;
+}
+
+.link {
+  justify-self: start;
+  text-underline-offset: 3px;
+}
+
+/* The whole card is clickable. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.link:hover {
+  color: var(--color-slate);
+}
+
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 420px;
+    margin-inline: auto;
+  }
+}

@@ -1,0 +1,60 @@
+.track {
+  display: flex;
+  gap: clamp(16px, 2.5vw, 40px);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.image {
+  width: auto;
+  height: clamp(260px, 31vw, 450px);
+  object-fit: cover;
+  /* Cut corner, as in the brand imagery. */
+  clip-path: polygon(0 0, calc(100% - 64px) 0, 100% 64px, 100% 100%, 0 100%);
+}
+
+.controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-grey);
+  background: transparent;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+@media (max-width: 700px) {
+  .slide {
+    width: 85vw;
+  }
+
+  .image {
+    width: 100%;
+  }
+}

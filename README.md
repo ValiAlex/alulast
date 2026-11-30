@@ -1,48 +1,85 @@
-# alulast.com — Next.js
+# alulast.com
 
-A pixel-for-pixel copy of the WordPress/Elementor site alulast.com (EN + FR), served by Next.js. Form submissions are sent with [Resend](https://resend.com).
+Bilingual (English / French) marketing site for Alulast, built with Next.js (App Router), React and TypeScript. Every page is prerendered as static HTML; the only server code is the form handling, which sends email through [Resend](https://resend.com).
 
-## Setup
+## Getting started
+
+Requires Node.js 20.19 or later.
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in the Resend values
+cp .env.example .env.local   # fill in the Resend values to receive form submissions
 npm run dev                  # http://localhost:3000
-npm run build && npm start   # production
 ```
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `RESEND_API_KEY` | yes | Resend API key |
-| `RESEND_FROM` | yes | Sender, e.g. `Alulast Website <website@alulast.com>` (the domain must be verified in Resend) |
-| `RESEND_TO` | yes | Recipients for every form (comma-separated) |
-| `RESEND_TO_CAREERS` | no | Recipients for job applications (CV attached) |
-| `RESEND_TO_DEALERS` | no | Recipients for "Become a dealer" requests |
-| `RESEND_SEGMENT_ID` | no | Newsletter sign-ups are also added to this Resend segment |
+| Command             | Purpose                      |
+| ------------------- | ---------------------------- |
+| `npm run dev`       | Development server           |
+| `npm run build`     | Production build             |
+| `npm start`         | Serve the production build   |
+| `npm run lint`      | ESLint (Next.js recommended) |
+| `npm run typecheck` | TypeScript                   |
+| `npm run format`    | Prettier                     |
 
-## How it works
+### Environment variables
 
-- `content/pages/*.json` holds every page's original markup: `<html>`/`<body>` attributes, `<head>` tags and body HTML. `app/[[...slug]]/layout.tsx` renders them, using the original Elementor CSS and JS from `public/`. All 28 pages are prerendered as static HTML.
-- `app/global-not-found.tsx` renders the original 404 page.
-- `app/wp-admin/admin-ajax.php/route.ts` accepts Elementor Pro form posts and replies in the format Elementor expects. Elementor's own front-end code therefore still handles validation, the spinner and the success and error messages. Field labels come from `content/forms.json`.
-- `app/wp-json/wpgmza/...` and `.../trp-ajax.php` return the retailer-map markers and the TranslatePress strings that were captured from the live site.
+| Variable            | Required | Purpose                                                                                      |
+| ------------------- | -------- | -------------------------------------------------------------------------------------------- |
+| `RESEND_API_KEY`    | yes      | Resend API key                                                                               |
+| `RESEND_FROM`       | yes      | Sender, e.g. `Alulast Website <website@alulast.com>` (the domain must be verified in Resend) |
+| `RESEND_TO`         | yes      | Recipients for every form (comma-separated)                                                  |
+| `RESEND_TO_CAREERS` | no       | Recipients for job applications (résumé attached)                                            |
+| `RESEND_TO_DEALERS` | no       | Recipients for "Become a dealer" requests                                                    |
+| `RESEND_SEGMENT_ID` | no       | Newsletter sign-ups are also added to this Resend segment                                    |
 
-## Re-syncing from WordPress
+Without the Resend variables the site works, but forms show an error message and log the cause on the server. `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GOOGLE_TAG_ID` and `NEXT_PUBLIC_COOKIEYES_ID` can override the defaults in `lib/site.ts`.
 
-After content changes on the WordPress site, mirror it again and re-import:
+## Project structure
 
-```bash
-# 1. mirror (see urls.txt in the mirror folder for the page list)
-wget -p -E -H -D alulast.com -e robots=off --restrict-file-names=unix -i urls.txt -P <mirror>
-node scripts/capture-live.mjs <mirror>/urls.txt <mirror>/capture.json   # lazy assets + AJAX
-# 2. import into this project
-node scripts/import-site.mjs <mirror>
-# 3. check against the live site (screenshots + pixel diff)
-npm run build && npm start &
-node scripts/compare.mjs ./compare-out
+```
+app/
+  (en)/…               English routes (/about-alulast/, /careers/assembler/, …) and their root layout
+  (fr)/fr/…            French routes (/fr/a-propos/, …); (fr)/layout.tsx is the French root layout
+  global-not-found.tsx 404 page for unknown URLs
+  sitemap.ts, robots.ts, icon.png, fonts.ts, globals.css
+components/
+  pages/               One component per page, shared by both languages (props: locale)
+  sections/            Page sections: hero, dealer call-to-action, carousel, retailer map…
+  layout/              Document shell, header, footer, analytics
+  forms/               Form renderer and newsletter form
+  ui/                  Buttons, tabs, icons, rich text
+content/
+  dictionaries/        All interface copy: en.ts, and fr.ts typed against it
+  legal/{en,fr}/       Warranty, privacy and cookie policies (MDX)
+  jobs.ts              Job postings (a new entry creates both language pages)
+  retailers.ts         Retailers shown on the map
+  downloads.ts         Downloadable PDFs
+lib/
+  i18n.ts              Locales and the URL of every page in each language
+  metadata.ts          Page titles, canonical URLs, hreflang and Open Graph
+  forms/               Field definitions, validation and Server Actions
+  email.ts             Resend integration (server only)
+public/
+  images/, documents/  Static assets
 ```
 
-## Differences from the live site
+Each route file under `app/` is a few lines: it picks the language, sets the page metadata and renders the shared page component.
 
-- On the live site the "Sofia Pro Light" font is requested over `http://` and browsers block it as mixed content, so visitors see Arial instead. Here it loads correctly.
-- CookieYes only runs on the domain registered in its account (alulast.com). On other domains (localhost, preview URLs) the banner does not appear.
+## Common changes
+
+- **Edit text**: `content/dictionaries/en.ts` and `fr.ts`. In titles, `**word**` renders in bold.
+- **Edit a policy**: the MDX files in `content/legal/`.
+- **Add a job**: add an entry to `content/jobs.ts`. Its pages, careers list entry, sitemap entry and language switch are generated from it.
+- **Add a retailer**: add an entry to `content/retailers.ts` (logo in `public/images/retailers/`).
+- **Replace a PDF**: overwrite the file in `public/documents/`, keeping its name.
+- **Add a page**: add its URLs to `routes` in `lib/i18n.ts`, create the page component in `components/pages/`, and add `page.tsx` under both `app/(en)/` and `app/(fr)/fr/`.
+
+## Forms
+
+Forms are React Server Actions (`lib/forms/actions.ts`). Fields are defined once in `lib/forms/definitions.ts` and used both to render the form and to validate it on the server. Every submission is emailed to the team; job applications attach the résumé (PDF or Word, 10 MB maximum). A hidden honeypot field filters out simple spam bots.
+
+## Notes
+
+- URLs are the same as on the previous WordPress site, including trailing slashes. Old PDF links under `/wp-content/uploads/` redirect to `/documents/` (see `next.config.ts`), and the old placeholder blog redirects to the home page.
+- The retailer map uses Leaflet with OpenStreetMap tiles.
+- CookieYes (consent banner) and the Google tag load only in production builds. CookieYes only runs on the domain registered in its account (alulast.com), so the banner does not appear on localhost or preview URLs.

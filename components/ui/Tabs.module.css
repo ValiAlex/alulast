@@ -1,0 +1,32 @@
+.bar {
+  background: var(--color-surface);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px clamp(24px, 7vw, 110px);
+  padding-block: clamp(36px, 5vw, 72px);
+}
+
+.tab {
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: var(--color-grey);
+  font-size: clamp(1.4rem, 2.6vw, 2.25rem);
+  font-weight: 300;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.tab:hover {
+  color: var(--color-muted);
+}
+
+.tab[aria-selected='true'] {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-accent);
+}
